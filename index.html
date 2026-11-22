@@ -109,18 +109,25 @@ aside h3:first-child{margin-top:0}
 .mini-cal-day.selected.has::after{background:var(--onaccent)}
 .land{max-width:420px;margin:10vh auto;padding:0 20px;display:flex;flex-direction:column;gap:12px}
 .land a{color:var(--accent);text-decoration:none;padding:6px 0}
-.calendar-view{padding:18px;max-width:1100px;margin:0 auto}
-.month-grid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.calendar-view{display:flex;flex-direction:column;gap:8px;width:100%;height:100%;padding:14px;max-width:none;margin:0}
+.month-hint{margin:0 2px;color:var(--muted);font-size:13px}
+.month-grid{flex:1;min-height:500px;display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));grid-template-rows:34px repeat(var(--weeks,6),minmax(72px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);user-select:none;-webkit-user-select:none}
 .weekday,.month-day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
 .weekday{padding:8px 2px;color:var(--muted);font-size:12px;font-weight:600}
-.month-day{min-height:84px;padding:8px 4px;cursor:pointer;touch-action:none}
+.month-day{min-height:0;padding:7px 8px;cursor:pointer;touch-action:none;text-align:left;background:var(--surface);transition:background .12s}
 .month-day:hover,.year-month:hover{background:var(--panel)}
 .month-day.range-selected{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
 .month-day.other{color:var(--muted);opacity:.55}
-.month-day.today .day-number{background:var(--accent);color:var(--onaccent)}
-.day-number{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%}
-.availability-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:7px auto 0;max-width:56px}
-.availability-dots i{width:7px;height:7px;border-radius:50%}
+.month-day.today .day-number{background:var(--accent);color:var(--onaccent);font-weight:700}
+.day-number{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:500}
+.availability-dots{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:7px 0 0;max-height:58px;overflow:hidden}
+.availability-person{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;padding:1px 4px;text-align:left;font-size:11px;line-height:1.35}
+.month-day.has-availability{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
+.month-day.has-availability:hover{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.side-tools{margin:18px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.side-tools summary{padding:10px 12px;cursor:pointer;font-weight:550}
+.side-tools[open] summary{border-bottom:1px solid var(--line)}
+.side-tools-content{padding:4px 8px 10px}
 .year-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;user-select:none;-webkit-user-select:none}
 .year-month{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
 .year-month h3{margin:0 0 8px;font-size:14px}
@@ -132,7 +139,7 @@ aside h3:first-child{margin-top:0}
 .mini-grid .mini-day.has{background:color-mix(in srgb,var(--day-color) 28%,var(--bg))}
 .mini-grid .mini-day.overlap{outline:1px solid #34a853}
 .mini-grid .mini-day.range-selected{outline:2px solid var(--accent);background:var(--panel)}
-@media(max-width:700px){.year-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.month-day{min-height:60px;padding:4px 1px}.availability-dots{gap:2px}}
+@media(max-width:700px){.year-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.month-grid{min-height:480px;grid-template-rows:30px repeat(var(--weeks,6),minmax(68px,1fr))}.month-day{padding:4px}.availability-person{font-size:10px;padding:1px 2px}.availability-dots{gap:2px}}
 @media(max-width:900px){header{padding:9px 14px;gap:6px}.logo{font-size:18px;margin-right:2px}#ttl{display:none}#range{min-width:120px;font-size:17px}aside{flex-basis:260px;width:260px}}
 @media(max-width:700px){header{min-height:62px;flex-wrap:wrap;padding:7px 10px;gap:4px}.logo{font-size:17px}.logo-mark{width:30px;height:30px}#range{min-width:auto;font-size:15px}#view{max-width:112px;padding:8px 26px 8px 10px;background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%}header .btn{padding:7px 11px}.toolbar-spacer{display:none}main{overflow:hidden}aside{position:absolute;inset:0 auto 0 0;z-index:15;width:min(320px,88vw);max-height:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .2s ease}main.sidebar-open aside{transform:translateX(0)}#scroll{margin:7px;border-radius:12px}.row,#body{grid-template-columns:48px repeat(var(--n),minmax(58px,1fr))}}
 </style>
@@ -218,7 +225,7 @@ function remember(id, title) {
 }
 
 // ---- group page ----
-const S = {people: {}, title: '', name: '', view: innerWidth < 700 ? 3 : 7, anchor: startOfDay(Date.now()), drag: null, dateDrag: null, suppressDateClick: false, specificAvailabilityTime: false, availabilityStart: '18:00', availabilityEnd: '19:00', editCandidate: null, selectedBlock: null, resize: null, move: null, pending: 0, hr: HR, pinching: false, pinchStart: null, touchPoints: new Map(), filters: []};
+const S = {people: {}, title: '', name: '', view: 'month', anchor: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), drag: null, dateDrag: null, suppressDateClick: false, specificAvailabilityTime: false, availabilityStart: '18:00', availabilityEnd: '19:00', editCandidate: null, selectedBlock: null, resize: null, move: null, pending: 0, hr: HR, pinching: false, pinchStart: null, touchPoints: new Map(), filters: []};
 const mine = () => (S.people[key(S.name)] || {}).blocks || [];
 const days = () => { const count = +S.view, s = count >= 7 ? addDays(S.anchor, -new Date(S.anchor).getDay()) : S.anchor; return Array.from({length: count}, (_, i) => addDays(s, i)); };
 const monthStart = t => { const d = new Date(t); d.setDate(1); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -259,7 +266,10 @@ function bestAll() {
 const availableOn = (person, start, end) => person.blocks.some(b => b.s < end && b.e > start);
 function calendarDots(start, end) {
   const people = Object.values(S.people).filter(p => availableOn(p, start, end));
-  return `<span class="availability-dots">${people.map(p => `<i title="${esc(p.name)}" style="background:${colorOf(p)}"></i>`).join('')}</span>`;
+  const visible = people.slice(0, 3), more = people.length - visible.length;
+  return people.length
+    ? `<span class="availability-dots" aria-label="${people.map(p => esc(p.name)).join(', ')}">${visible.map(p => `<span class="availability-person" style="--person-color:${colorOf(p)};background:color-mix(in srgb,${colorOf(p)} 13%,var(--surface));color:${colorOf(p)}">${esc(p.name)}</span>`).join('')}${more > 0 ? `<small class="muted">+${more} more</small>` : ''}</span>`
+    : '';
 }
 function layoutEvents(events) {
   events.sort((a, b) => a.s - b.s || a.e - b.e || a.k.localeCompare(b.k));
@@ -328,16 +338,18 @@ function wireDateRangeDrag(container, selector) {
 function renderMonth() {
   const first = monthStart(S.anchor), firstDate = new Date(first), offset = firstDate.getDay();
   const count = new Date(firstDate.getFullYear(), firstDate.getMonth() + 1, 0).getDate();
+  const weeks = Math.ceil((offset + count) / 7), firstCell = addDays(first, -offset);
   const daysHtml = Array.from({length: Math.ceil((offset + count) / 7) * 7}, (_, i) => {
-    const day = addDays(first - offset * 864e5, i), date = new Date(day), inMonth = date.getMonth() === firstDate.getMonth();
-    return `<div class="month-day${inMonth ? '' : ' other'}${day === startOfDay(Date.now()) ? ' today' : ''}" data-day="${day}"><span class="day-number">${date.getDate()}</span>${calendarDots(day, addDays(day, 1))}</div>`;
+    const day = addDays(firstCell, i), date = new Date(day), inMonth = date.getMonth() === firstDate.getMonth();
+    const available = Object.values(S.people).filter(p => availableOn(p, day, addDays(day, 1)));
+    return `<div class="month-day${inMonth ? '' : ' other'}${day === startOfDay(Date.now()) ? ' today' : ''}${available.length ? ' has-availability' : ''}" data-day="${day}" aria-label="${date.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}. ${available.length ? `Available: ${esc(available.map(p => p.name).join(', '))}` : 'No availability'}. Click to select times; drag dates to mark all day."><span class="day-number">${date.getDate()}</span>${calendarDots(day, addDays(day, 1))}</div>`;
   }).join('');
-  $('#scroll').innerHTML = `<section class="calendar-view"><div class="month-grid">${['S','M','T','W','T','F','S'].map(d => `<div class="weekday">${d}</div>`).join('')}${daysHtml}</div></section>`;
+  $('#scroll').innerHTML = `<section class="calendar-view"><p class="month-hint">Choose a day to set specific times, or drag across days to mark all day.</p><div class="month-grid" style="--weeks:${weeks}">${['S','M','T','W','T','F','S'].map(d => `<div class="weekday">${d}</div>`).join('')}${daysHtml}</div></section>`;
   const grid = document.querySelector('.month-grid');
   wireDateRangeDrag(grid, '.month-day');
   grid.querySelectorAll('.month-day').forEach(el => el.onclick = () => {
     if (S.suppressDateClick) return;
-    S.anchor = +el.dataset.day; S.view = 1; render();
+    S.anchor = +el.dataset.day; S.view = 1; render(); $('#scroll').scrollTop = 7 * S.hr;
   });
 }
 function renderYear() {
@@ -372,6 +384,7 @@ function render() {
   const names = Object.keys(S.people).sort(), best = bestAll();
   $('#ttl').textContent = S.title; document.title = (S.title ? S.title + ' · ' : '') + 'Hangout Finder';
   $('#who').textContent = S.name || 'Set name'; $('#view').value = S.view;
+  $('#monthBack').hidden = typeof S.view !== 'number';
   if (S.view === 'year') {
     $('#range').textContent = new Date(S.anchor).getFullYear();
     renderYear(); side(best, names); return;
@@ -438,14 +451,33 @@ function side(best, names) {
     : best.max === total ? ''
       : '<h3>Best overlap</h3>' + `<p class="muted">${best.max} of ${total} people free</p>` + future.map(x =>
         `<div class="item" data-start="${x.s}"><b>${timeLabel(x)}</b><br><small>${x.who.map(esc).join(', ')}</small></div>`).join('');
-  const availabilityCreator = `<section class="creator-settings"><h3>New availability</h3><label class="time-toggle"><input id="availabilitySpecific" type="checkbox"${S.specificAvailabilityTime ? ' checked' : ''}> Specific time</label><div id="availabilityHours" class="slot-time-fields"${S.specificAvailabilityTime ? '' : ' hidden'}><input id="availabilityStart" type="time" aria-label="Availability start time" value="${S.availabilityStart}"${S.specificAvailabilityTime ? ' required' : ''}><input id="availabilityEnd" type="time" aria-label="Availability end time" value="${S.availabilityEnd}"${S.specificAvailabilityTime ? ' required' : ''}></div><p class="muted" style="margin:4px 8px 0"><small>Drag dates in Month or Year view to add availability.</small></p></section>`;
-  $('#side').innerHTML = miniCalendar + availabilityCreator + '<h3>Everyone free</h3>' + (everyone || '<p class="muted" style="padding:0 8px">No times found when everyone is free.</p>')
+  const isMonth = S.view === 'month';
+  const availabilityCreator = isMonth ? `<section class="creator-settings"><h3>Add availability</h3><label class="time-toggle"><input id="availabilitySpecific" type="checkbox"${S.specificAvailabilityTime ? ' checked' : ''}> Specific time</label><div id="availabilityHours" class="slot-time-fields"${S.specificAvailabilityTime ? '' : ' hidden'}><input id="availabilityStart" type="time" aria-label="Availability start time" value="${S.availabilityStart}"${S.specificAvailabilityTime ? ' required' : ''}><input id="availabilityEnd" type="time" aria-label="Availability end time" value="${S.availabilityEnd}"${S.specificAvailabilityTime ? ' required' : ''}></div></section>` : '';
+  const selectedDay = startOfDay(S.anchor), selectedDayEnd = addDays(selectedDay, 1);
+  const daySettings = !isMonth && +S.view === 1 && mine().some(b => b.s <= selectedDay && b.e >= selectedDayEnd)
+    ? `<div class="item"><b>You're available all day</b><br><small>Replace this with specific hours.</small><p style="margin:8px 0 0"><button class="btn" id="chooseSpecificTimes">Choose specific times</button></p></div>`
+    : '';
+  const findTime = '<h3>Everyone free</h3>' + (everyone || '<p class="muted" style="padding:0 8px">No times found when everyone is free.</p>')
     + bestSection
-    + '<h3>Check availability</h3><form id="slotForm" class="slot-form"><input id="slotDate" type="date" aria-label="Day" value="' + inputDate(Date.now()) + '" required><input id="slotStart" type="time" aria-label="Start time" value="18:00" required><input id="slotEnd" type="time" aria-label="End time" value="19:00" required><button class="btn" type="submit">Add time filter</button></form>'
-    + `<div class="filter-chips">${chips}</div><h3>People</h3>` + (people || '<p class="muted">Nobody yet.</p>')
+    + '<h3>Check a time</h3><form id="slotForm" class="slot-form"><input id="slotDate" type="date" aria-label="Day" value="' + inputDate(Date.now()) + '" required><input id="slotStart" type="time" aria-label="Start time" value="18:00" required><input id="slotEnd" type="time" aria-label="End time" value="19:00" required><button class="btn" type="submit">Check who is free</button></form>'
+    + `<div class="filter-chips">${chips}</div>`;
+  const peopleSection = '<h3>People</h3>' + (people || '<p class="muted">Nobody yet.</p>')
     + '<p style="margin-top:16px"><button class="btn" id="clear">Clear my times</button></p><p class="muted"><small>Anyone with this link can see and edit this group.</small></p>';
-  $('#miniPrev').onclick = () => { const date = new Date(S.anchor); date.setDate(1); date.setMonth(date.getMonth() - 1); S.anchor = startOfDay(date.getTime()); render(); };
-  $('#miniNext').onclick = () => { const date = new Date(S.anchor); date.setDate(1); date.setMonth(date.getMonth() + 1); S.anchor = startOfDay(date.getTime()); render(); };
+  $('#side').innerHTML = (isMonth ? '' : miniCalendar) + availabilityCreator + daySettings
+    + (isMonth ? `<details class="side-tools"><summary>Find a specific time</summary><div class="side-tools-content">${findTime}</div></details>` : findTime)
+    + peopleSection;
+  const miniPrev = $('#miniPrev'), miniNext = $('#miniNext');
+  if (miniPrev) miniPrev.onclick = () => { const date = new Date(S.anchor); date.setDate(1); date.setMonth(date.getMonth() - 1); S.anchor = startOfDay(date.getTime()); render(); };
+  if (miniNext) miniNext.onclick = () => { const date = new Date(S.anchor); date.setDate(1); date.setMonth(date.getMonth() + 1); S.anchor = startOfDay(date.getTime()); render(); };
+  const chooseSpecificTimes = $('#chooseSpecificTimes');
+  if (chooseSpecificTimes) chooseSpecificTimes.onclick = () => {
+    const remaining = mine().flatMap(b => {
+      if (b.s >= selectedDayEnd || b.e <= selectedDay) return [b];
+      return [...(b.s < selectedDay ? [{s: b.s, e: selectedDay}] : []), ...(b.e > selectedDayEnd ? [{s: selectedDayEnd, e: b.e}] : [])];
+    });
+    save(merge(remaining));
+    toast('Select your available hours on the calendar.');
+  };
   $('#side').querySelectorAll('[data-mini-date]').forEach(el => el.onclick = () => {
     S.anchor = +el.dataset.miniDate;
     if (typeof S.view !== 'number') S.view = 1;
@@ -453,20 +485,22 @@ function side(best, names) {
     $('main').classList.remove('sidebar-open');
   });
   $('#clear').onclick = () => mine().length && confirm('Remove all your free times?') && save([]);
-  $('#availabilitySpecific').onchange = e => {
+  const availabilitySpecific = $('#availabilitySpecific'), availabilityHours = $('#availabilityHours');
+  if (availabilitySpecific) availabilitySpecific.onchange = e => {
     S.specificAvailabilityTime = e.target.checked;
-    $('#availabilityHours').hidden = !S.specificAvailabilityTime;
+    availabilityHours.hidden = !S.specificAvailabilityTime;
     $('#availabilityStart').required = S.specificAvailabilityTime;
     $('#availabilityEnd').required = S.specificAvailabilityTime;
   };
-  $('#availabilityStart').onchange = e => { S.availabilityStart = e.target.value; };
-  $('#availabilityEnd').onchange = e => { S.availabilityEnd = e.target.value; };
+  const availabilityStart = $('#availabilityStart'), availabilityEnd = $('#availabilityEnd');
+  if (availabilityStart) availabilityStart.onchange = e => { S.availabilityStart = e.target.value; };
+  if (availabilityEnd) availabilityEnd.onchange = e => { S.availabilityEnd = e.target.value; };
   $('#side').onsubmit = e => {
     if (e.target.id !== 'slotForm') return;
     e.preventDefault();
-    const date = $('#slotDate').value, specific = $('#specificTime').checked;
-    const s = specific ? slotTime(date, $('#slotStart').value) : slotTime(date, '00:00');
-    const end = specific ? slotTime(date, $('#slotEnd').value) : addDays(s, 1);
+    const date = $('#slotDate').value;
+    const s = slotTime(date, $('#slotStart').value);
+    const end = slotTime(date, $('#slotEnd').value);
     if (end <= s) { toast('End time must be after start time.'); return; }
     S.filters.push({s, e: end}); render();
   };
@@ -790,7 +824,7 @@ async function sync() {
 
 async function group() {
   document.body.innerHTML = `<header><button class="ib" id="menu" aria-label="Toggle sidebar" title="Toggle sidebar">☰</button><b class="logo"><span class="logo-mark">H</span>Hangout Finder</b><span id="ttl" class="muted"></span><span class="toolbar-spacer"></span>
-    <button class="btn" id="today">Today</button><button class="ib" id="prev" aria-label="Previous date range">‹</button><button class="ib" id="next" aria-label="Next date range">›</button><b id="range"></b>
+    <button class="btn" id="monthBack" hidden>← Month</button><button class="btn" id="today">Today</button><button class="ib" id="prev" aria-label="Previous date range">‹</button><button class="ib" id="next" aria-label="Next date range">›</button><b id="range"></b>
     <select id="view"><option value="1">Day</option><option value="3">3 days</option><option value="7">Week</option><option value="14">2 weeks</option><option value="month">Month</option><option value="year">Year</option></select>
     <button class="btn" id="copy">Copy invite link</button><button class="btn" id="who"></button></header>
     <main><div id="scroll" aria-label="Calendar: drag in hourly views to add availability; drag date ranges in Month or Year views to mark all-day availability; hold Control or Command while scrolling or use a two-finger pinch to zoom"><div class="row" id="head"></div><div id="body"></div></div><aside id="side"></aside></main><div id="toast"></div>`;
@@ -803,6 +837,7 @@ async function group() {
     render();
   };
   $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+  $('#monthBack').onclick = () => { S.view = 'month'; S.anchor = monthStart(S.anchor); render(); };
   $('#menu').onclick = () => {
     const main = $('main');
     main.classList.toggle(innerWidth <= 700 ? 'sidebar-open' : 'sidebar-collapsed');
@@ -839,7 +874,7 @@ async function group() {
     save(ob);
   };
   try { const g = await api.get(gid); S.people = norm(g); S.title = g.title || ''; } catch { toast("Couldn't load this group."); }
-  remember(gid, S.title); render(); $('#scroll').scrollTop = S.hr * 7;
+  remember(gid, S.title); render(); $('#scroll').scrollTop = typeof S.view === 'number' ? S.hr * 7 : 0;
   if (!S.name) await askName();
   if (!S.people[key(S.name)]) save([]);
   setInterval(sync, 4000); setInterval(() => !S.drag && render(), 60000);
